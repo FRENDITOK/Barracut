@@ -20,22 +20,64 @@ function rupiah($angka) {
     return "Rp" . number_format((float) $angka, 0, ',', '.');
 }
 
+// 1. Rekapan Harian
 $q_harian = mysqli_query($conn, "
     SELECT
-        COALESCE(SUM(harga), 0) AS total_harian,
-        COALESCE(SUM(CASE WHEN metode_pembayaran = 'Tunai' THEN harga ELSE 0 END), 0) AS tunai_harian,
-        COALESCE(SUM(CASE WHEN metode_pembayaran IN ('QRIS', 'Transfer') THEN harga ELSE 0 END), 0) AS non_tunai_harian
+        COUNT(*) AS jumlah_trx,
+        COALESCE(SUM(harga), 0) AS total_omzet,
+        COALESCE(SUM(CASE WHEN metode_pembayaran = 'Tunai' THEN harga ELSE 0 END), 0) AS tunai,
+        COALESCE(SUM(CASE WHEN metode_pembayaran IN ('QRIS', 'Transfer') THEN harga ELSE 0 END), 0) AS non_tunai
     FROM transaksi
     WHERE tanggal_transaksi = '$tgl_aman'
 ");
 $harian = mysqli_fetch_assoc($q_harian);
 
+$q_biaya_harian = mysqli_query($conn, "
+    SELECT COALESCE(SUM(jumlah), 0) AS total_biaya
+    FROM biaya_operasional
+    WHERE tanggal_biaya = '$tgl_aman'
+");
+$biaya_harian = (float) mysqli_fetch_assoc($q_biaya_harian)['total_biaya'];
+
+// 2. Rekapan Mingguan (Senin - Minggu sesuai tanggal terpilih)
+$q_mingguan = mysqli_query($conn, "
+    SELECT
+        MIN(tanggal_transaksi) AS tgl_awal_data,
+        MAX(tanggal_transaksi) AS tgl_akhir_data,
+        COUNT(*) AS jumlah_trx,
+        COALESCE(SUM(harga), 0) AS total_omzet,
+        COALESCE(SUM(CASE WHEN metode_pembayaran = 'Tunai' THEN harga ELSE 0 END), 0) AS tunai,
+        COALESCE(SUM(CASE WHEN metode_pembayaran IN ('QRIS', 'Transfer') THEN harga ELSE 0 END), 0) AS non_tunai
+    FROM transaksi
+    WHERE YEARWEEK(tanggal_transaksi, 1) = YEARWEEK('$tgl_aman', 1)
+");
+$mingguan = mysqli_fetch_assoc($q_mingguan);
+
+$q_biaya_mingguan = mysqli_query($conn, "
+    SELECT COALESCE(SUM(jumlah), 0) AS total_biaya
+    FROM biaya_operasional
+    WHERE YEARWEEK(tanggal_biaya, 1) = YEARWEEK('$tgl_aman', 1)
+");
+$biaya_mingguan = (float) mysqli_fetch_assoc($q_biaya_mingguan)['total_biaya'];
+
+// Hitung label rentang Senin - Minggu dari $tanggal_pilih
+$ts_pilih     = strtotime($tanggal_pilih);
+$hari_ke_nol  = (int) date('N', $ts_pilih) - 1; // 0 = Senin, 6 = Minggu
+$senin_pekan  = date('Y-m-d', strtotime("-{$hari_ke_nol} days", $ts_pilih));
+$minggu_pekan = date('Y-m-d', strtotime("+6 days", strtotime($senin_pekan)));
+
+// 3. Rekapan Bulanan
 $q_bulanan = mysqli_query($conn, "
-    SELECT COALESCE(SUM(harga), 0) AS omzet_bulanan
+    SELECT
+        COUNT(*) AS jumlah_trx,
+        COALESCE(SUM(harga), 0) AS omzet_bulanan,
+        COALESCE(SUM(CASE WHEN metode_pembayaran = 'Tunai' THEN harga ELSE 0 END), 0) AS tunai,
+        COALESCE(SUM(CASE WHEN metode_pembayaran IN ('QRIS', 'Transfer') THEN harga ELSE 0 END), 0) AS non_tunai
     FROM transaksi
     WHERE DATE_FORMAT(tanggal_transaksi, '%Y-%m') = '$bulan_aman'
 ");
-$omzet_bulanan = (float) mysqli_fetch_assoc($q_bulanan)['omzet_bulanan'];
+$bulanan       = mysqli_fetch_assoc($q_bulanan);
+$omzet_bulanan = (float) $bulanan['omzet_bulanan'];
 $skema_acuan   = ($omzet_bulanan > 5000000) ? '60:40' : '50:50';
 
 $q_biaya_bulan = mysqli_query($conn, "
@@ -45,6 +87,7 @@ $q_biaya_bulan = mysqli_query($conn, "
 ");
 $biaya_bulanan = (float) mysqli_fetch_assoc($q_biaya_bulan)['biaya_bulanan'];
 
+// Transaksi terbaru pada tanggal terpilih
 $q_transaksi_terbaru = mysqli_query($conn, "
     SELECT * FROM transaksi
     WHERE tanggal_transaksi = '$tgl_aman'
@@ -70,17 +113,19 @@ $q_transaksi_terbaru = mysqli_query($conn, "
             <h2 class="fw-bold mb-0">Ringkasan Kas &amp; Operasional</h2>
         </div>
         <form method="GET" class="d-flex align-items-center gap-2 mt-2 mt-md-0">
-            <label class="form-label mb-0 small text-muted">Tanggal:</label>
+            <label class="form-label mb-0 small text-muted">Tanggal Acuan:</label>
             <input type="date" name="tanggal" class="form-control form-control-sm" value="<?= htmlspecialchars($tanggal_pilih) ?>">
             <button type="submit" class="btn btn-sm btn-bc-primary">Terapkan</button>
         </form>
     </div>
 
+    <!-- Baris 1: Sorotan Harian -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="bc-stat-card bc-stat-accent h-100">
                 <div class="bc-stat-label">Omzet Harian (<?= htmlspecialchars($tanggal_pilih) ?>)</div>
-                <div class="bc-stat-value"><?= rupiah($harian['total_harian']) ?></div>
+                <div class="bc-stat-value"><?= rupiah($harian['total_omzet']) ?></div>
+                <div class="small text-muted mt-1"><?= (int) $harian['jumlah_trx'] ?> transaksi</div>
                 <a href="transaksi.php?tanggal=<?= urlencode($tanggal_pilih) ?>" class="btn btn-sm btn-outline-dark mt-3">
                     <i class="bi bi-plus-circle me-1"></i> Catat / Lihat Transaksi
                 </a>
@@ -89,43 +134,75 @@ $q_transaksi_terbaru = mysqli_query($conn, "
         <div class="col-md-4">
             <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Rekap Tunai Harian</div>
-                <div class="bc-stat-value text-success"><?= rupiah($harian['tunai_harian']) ?></div>
+                <div class="bc-stat-value text-success"><?= rupiah($harian['tunai']) ?></div>
                 <div class="small text-muted mt-2"><i class="bi bi-cash-stack me-1"></i> Uang kas di laci</div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Rekap Non-Tunai Harian</div>
-                <div class="bc-stat-value text-primary"><?= rupiah($harian['non_tunai_harian']) ?></div>
+                <div class="bc-stat-value text-primary"><?= rupiah($harian['non_tunai']) ?></div>
                 <div class="small text-muted mt-2"><i class="bi bi-qr-code me-1"></i> QRIS &amp; Transfer (input manual)</div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-6">
-            <div class="bc-stat-card h-100">
-                <div class="bc-stat-label">Omzet Bulan <?= htmlspecialchars($bulan_pilih) ?></div>
-                <div class="bc-stat-value"><?= rupiah($omzet_bulanan) ?></div>
-                <div class="mt-2">
-                    <span class="badge bg-dark">Skema Aktif: <?= $skema_acuan ?></span>
-                </div>
-                <div class="small text-muted mt-2">
-                    Omzet bulanan &gt; Rp5.000.000 berlaku 60:40; &le; Rp5.000.000 berlaku 50:50.
-                </div>
-            </div>
+    <!-- Baris 2: Tabel Perbandingan Rekapan Harian, Mingguan & Bulanan -->
+    <div class="bc-card mb-4">
+        <div class="bc-card-header">
+            <span>Rekapan Harian, Mingguan &amp; Bulanan</span>
+            <span class="badge bg-dark">Skema Bulanan: <?= $skema_acuan ?></span>
         </div>
-        <div class="col-md-6">
-            <div class="bc-stat-card h-100">
-                <div class="bc-stat-label">Biaya Operasional (<?= htmlspecialchars($bulan_pilih) ?>)</div>
-                <div class="bc-stat-value text-danger"><?= rupiah($biaya_bulanan) ?></div>
-                <a href="operasional.php?bulan=<?= urlencode($bulan_pilih) ?>" class="btn btn-sm btn-outline-dark mt-3">
-                    <i class="bi bi-wallet2 me-1"></i> Kelola Operasional
-                </a>
-            </div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table bc-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Periode</th>
+                        <th>Rentang Waktu</th>
+                        <th class="text-center">Trx</th>
+                        <th>Tunai</th>
+                        <th>Non-Tunai</th>
+                        <th>Biaya</th>
+                        <th>Total Omzet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold">Harian</td>
+                        <td class="small text-muted"><?= htmlspecialchars($tanggal_pilih) ?></td>
+                        <td class="text-center"><?= (int) $harian['jumlah_trx'] ?></td>
+                        <td class="text-success tabular-nums"><?= rupiah($harian['tunai']) ?></td>
+                        <td class="text-primary tabular-nums"><?= rupiah($harian['non_tunai']) ?></td>
+                        <td class="text-danger tabular-nums"><?= rupiah($biaya_harian) ?></td>
+                        <td class="fw-bold tabular-nums"><?= rupiah($harian['total_omzet']) ?></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Mingguan</td>
+                        <td class="small text-muted"><?= htmlspecialchars($senin_pekan) ?> s/d <?= htmlspecialchars($minggu_pekan) ?></td>
+                        <td class="text-center"><?= (int) $mingguan['jumlah_trx'] ?></td>
+                        <td class="text-success tabular-nums"><?= rupiah($mingguan['tunai']) ?></td>
+                        <td class="text-primary tabular-nums"><?= rupiah($mingguan['non_tunai']) ?></td>
+                        <td class="text-danger tabular-nums"><?= rupiah($biaya_mingguan) ?></td>
+                        <td class="fw-bold tabular-nums"><?= rupiah($mingguan['total_omzet']) ?></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Bulanan</td>
+                        <td class="small text-muted">Bulan <?= htmlspecialchars($bulan_pilih) ?></td>
+                        <td class="text-center"><?= (int) $bulanan['jumlah_trx'] ?></td>
+                        <td class="text-success tabular-nums"><?= rupiah($bulanan['tunai']) ?></td>
+                        <td class="text-primary tabular-nums"><?= rupiah($bulanan['non_tunai']) ?></td>
+                        <td class="text-danger tabular-nums"><?= rupiah($biaya_bulanan) ?></td>
+                        <td class="fw-bold tabular-nums"><?= rupiah($omzet_bulanan) ?></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-transparent small text-muted">
+            Omzet bulanan &gt; Rp5.000.000 berlaku skema 60:40; &le; Rp5.000.000 berlaku 50:50.
         </div>
     </div>
 
+    <!-- Baris 3: Akses Cepat & Transaksi Terbaru -->
     <div class="row g-4">
         <div class="col-md-4">
             <div class="bc-card">
