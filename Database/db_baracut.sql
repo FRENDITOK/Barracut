@@ -50,22 +50,6 @@ CREATE TABLE IF NOT EXISTS `biaya_operasional` (
 
 -- Membuang data untuk tabel db_barracut.biaya_operasional: ~0 rows (lebih kurang)
 
--- membuang struktur untuk table db_barracut.pengajuan_alat
-CREATE TABLE IF NOT EXISTS `pengajuan_alat` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `tanggal_pengajuan` date NOT NULL,
-  `nama_alat` varchar(120) NOT NULL,
-  `jenis_pengajuan` enum('Penambahan','Penggantian') NOT NULL,
-  `estimasi_biaya` decimal(12,2) NOT NULL,
-  `alasan` text,
-  `status_persetujuan` enum('Menunggu','Disetujui','Ditolak') DEFAULT 'Menunggu',
-  `catatan_investor` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- Membuang data untuk tabel db_barracut.pengajuan_alat: ~0 rows (lebih kurang)
-
 -- membuang struktur untuk table db_barracut.transaksi
 CREATE TABLE IF NOT EXISTS `transaksi` (
   `id` int NOT NULL AUTO_INCREMENT,

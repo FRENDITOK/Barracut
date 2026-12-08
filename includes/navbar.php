@@ -24,18 +24,12 @@ $role_aktif    = $_SESSION['role'] ?? '';
                 <a class="nav-link <?= $halaman_aktif === 'operasional.php' ? 'active' : '' ?>" href="operasional.php">
                     <i class="bi bi-wallet2 me-1"></i> Operasional
                 </a>
-                <a class="nav-link <?= $halaman_aktif === 'pengajuan_alat.php' ? 'active' : '' ?>" href="pengajuan_alat.php">
-                    <i class="bi bi-tools me-1"></i> Pengajuan Alat
-                </a>
                 <a class="nav-link <?= $halaman_aktif === 'bagi_hasil.php' ? 'active' : '' ?>" href="bagi_hasil.php">
                     <i class="bi bi-pie-chart me-1"></i> Bagi Hasil
                 </a>
             <?php elseif ($role_aktif === 'investor'): ?>
                 <a class="nav-link <?= $halaman_aktif === 'dashboard.php' ? 'active' : '' ?>" href="dashboard.php">
                     <i class="bi bi-graph-up-arrow me-1"></i> Laporan & Bagi Hasil
-                </a>
-                <a class="nav-link <?= $halaman_aktif === 'persetujuan_alat.php' ? 'active' : '' ?>" href="persetujuan_alat.php">
-                    <i class="bi bi-check2-square me-1"></i> Persetujuan Alat
                 </a>
             <?php endif; ?>
         </div>

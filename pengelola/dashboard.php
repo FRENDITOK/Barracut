@@ -20,17 +20,6 @@ function rupiah($angka) {
     return "Rp" . number_format((float) $angka, 0, ',', '.');
 }
 
-function badgeStatus($status) {
-    switch ($status) {
-        case 'Disetujui':
-            return '<span class="badge bg-success">Disetujui</span>';
-        case 'Ditolak':
-            return '<span class="badge bg-danger">Ditolak</span>';
-        default:
-            return '<span class="badge bg-warning text-dark">Menunggu</span>';
-    }
-}
-
 $q_harian = mysqli_query($conn, "
     SELECT
         COALESCE(SUM(harga), 0) AS total_harian,
@@ -56,15 +45,12 @@ $q_biaya_bulan = mysqli_query($conn, "
 ");
 $biaya_bulanan = (float) mysqli_fetch_assoc($q_biaya_bulan)['biaya_bulanan'];
 
-$q_alat_stat = mysqli_query($conn, "
-    SELECT
-        COUNT(*) AS total_pengajuan,
-        COALESCE(SUM(CASE WHEN status_persetujuan = 'Menunggu' THEN 1 ELSE 0 END), 0) AS menunggu
-    FROM pengajuan_alat
+$q_transaksi_terbaru = mysqli_query($conn, "
+    SELECT * FROM transaksi
+    WHERE tanggal_transaksi = '$tgl_aman'
+    ORDER BY id DESC
+    LIMIT 5
 ");
-$alat_stat = mysqli_fetch_assoc($q_alat_stat);
-
-$q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id DESC LIMIT 5");
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -90,7 +76,6 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
         </form>
     </div>
 
-    <!-- Baris 1: Rekap Transaksi Harian -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="bc-stat-card bc-stat-accent h-100">
@@ -117,9 +102,8 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
         </div>
     </div>
 
-    <!-- Baris 2: Ringkasan Bulanan, Operasional & Alat -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Omzet Bulan <?= htmlspecialchars($bulan_pilih) ?></div>
                 <div class="bc-stat-value"><?= rupiah($omzet_bulanan) ?></div>
@@ -131,7 +115,7 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Biaya Operasional (<?= htmlspecialchars($bulan_pilih) ?>)</div>
                 <div class="bc-stat-value text-danger"><?= rupiah($biaya_bulanan) ?></div>
@@ -140,21 +124,8 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
                 </a>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="bc-stat-card h-100">
-                <div class="bc-stat-label">Pengajuan Alat ke Investor</div>
-                <div class="bc-stat-value">
-                    <?= (int) $alat_stat['menunggu'] ?> <span class="fs-6 fw-normal text-muted">Menunggu</span>
-                </div>
-                <div class="small text-muted mt-1">Total pengajuan: <?= (int) $alat_stat['total_pengajuan'] ?> item</div>
-                <a href="pengajuan_alat.php" class="btn btn-sm btn-outline-dark mt-2">
-                    <i class="bi bi-tools me-1"></i> Ajukan / Pantau Alat
-                </a>
-            </div>
-        </div>
     </div>
 
-    <!-- Akses Cepat & Status Pengajuan Alat Terbaru -->
     <div class="row g-4">
         <div class="col-md-4">
             <div class="bc-card">
@@ -172,9 +143,6 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
                     <a href="bagi_hasil.php" class="btn btn-outline-dark text-start">
                         <i class="bi bi-pie-chart me-2"></i> Hitung Bagi Hasil 2 Mingguan
                     </a>
-                    <a href="pengajuan_alat.php" class="btn btn-outline-dark text-start">
-                        <i class="bi bi-tools me-2"></i> Ajukan Penggantian / Penambahan Alat
-                    </a>
                 </div>
             </div>
         </div>
@@ -182,33 +150,31 @@ $q_alat_terbaru = mysqli_query($conn, "SELECT * FROM pengajuan_alat ORDER BY id 
         <div class="col-md-8">
             <div class="bc-card">
                 <div class="bc-card-header">
-                    <span>Pengajuan Alat Terbaru</span>
-                    <a href="pengajuan_alat.php" class="small text-decoration-none">Lihat semua &rarr;</a>
+                    <span>Transaksi Terbaru (<?= htmlspecialchars($tanggal_pilih) ?>)</span>
+                    <a href="transaksi.php?tanggal=<?= urlencode($tanggal_pilih) ?>" class="small text-decoration-none">Lihat semua &rarr;</a>
                 </div>
                 <div class="card-body p-0 table-responsive">
                     <table class="table bc-table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th>Tanggal</th>
-                                <th>Nama Alat</th>
-                                <th>Jenis</th>
-                                <th>Estimasi</th>
-                                <th>Status</th>
+                                <th>Layanan</th>
+                                <th>Metode</th>
+                                <th>Harga</th>
+                                <th>Catatan</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (mysqli_num_rows($q_alat_terbaru) === 0): ?>
+                            <?php if (mysqli_num_rows($q_transaksi_terbaru) === 0): ?>
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Belum ada pengajuan alat.</td>
+                                    <td colspan="4" class="text-center text-muted py-4">Belum ada transaksi pada tanggal ini.</td>
                                 </tr>
                             <?php else: ?>
-                                <?php while ($row = mysqli_fetch_assoc($q_alat_terbaru)): ?>
+                                <?php while ($row = mysqli_fetch_assoc($q_transaksi_terbaru)): ?>
                                     <tr>
-                                        <td class="tabular-nums"><?= htmlspecialchars($row['tanggal_pengajuan']) ?></td>
-                                        <td class="fw-semibold"><?= htmlspecialchars($row['nama_alat']) ?></td>
-                                        <td><?= htmlspecialchars($row['jenis_pengajuan']) ?></td>
-                                        <td class="tabular-nums"><?= rupiah($row['estimasi_biaya']) ?></td>
-                                        <td><?= badgeStatus($row['status_persetujuan']) ?></td>
+                                        <td class="fw-semibold"><?= htmlspecialchars($row['nama_layanan']) ?></td>
+                                        <td><?= htmlspecialchars($row['metode_pembayaran']) ?></td>
+                                        <td class="tabular-nums fw-semibold"><?= rupiah($row['harga']) ?></td>
+                                        <td><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php endif; ?>
