@@ -77,9 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill border border-warning border-opacity-50 text-warning small mb-4">
                 <i class="bi bi-scissors"></i> EST. BARRACUT STUDIO
             </div>
-            <h1 class="display-5 fw-bold mb-3">Buku Kas &amp; Bagi Hasil<br><span class="text-warning">BarraCut Barbershop</span></h1>
+            <h1 class="display-5 fw-bold mb-3">Pencatatan Transaksi &amp; Pembagian Hasil Usaha<br><span class="text-warning">BarraCut Barbershop</span></h1>
             <p class="text-light opacity-75" style="max-width: 440px; line-height: 1.7;">
-                Pencatatan transaksi harian tunai maupun non-tunai, kontrol biaya operasional, pengajuan perlengkapan, serta transparansi bagi hasil dua mingguan antara pengelola dan investor.
+                Pencatatan transaksi harian tunai maupun non-tunai, kontrol biaya operasional, serta transparansi bagi hasil dua mingguan antara pengelola dan investor.
             </p>
         </div>
 

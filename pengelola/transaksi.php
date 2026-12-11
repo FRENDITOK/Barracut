@@ -98,82 +98,80 @@ function badgeMetode($metode) {
 <?php include '../includes/navbar.php'; ?>
 
 <div class="container pb-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom">
+    <div class="bc-page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-            <div class="small text-uppercase fw-bold text-warning">Kas Harian</div>
+            <div class="small text-uppercase fw-bold text-warning mb-1">Kas Harian</div>
             <h2 class="fw-bold mb-0">Transaksi &amp; Rekap Harian</h2>
         </div>
-        <form method="GET" class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+        <form method="GET" class="d-flex align-items-center gap-2">
             <label class="form-label mb-0 small text-muted">Tanggal:</label>
-            <input type="date" name="tanggal" class="form-control form-control-sm" value="<?= htmlspecialchars($tanggal_rekap) ?>">
-            <button type="submit" class="btn btn-sm btn-bc-primary">Tampilkan</button>
+            <input type="date" name="tanggal" class="form-control" value="<?= htmlspecialchars($tanggal_rekap) ?>">
+            <button type="submit" class="btn btn-bc-primary">Tampilkan</button>
         </form>
     </div>
 
     <?php if ($pesan): ?>
-        <div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i><?= htmlspecialchars($pesan) ?></div>
+        <div class="alert alert-success mb-4"><i class="bi bi-check-circle me-2"></i><?= htmlspecialchars($pesan) ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-triangle me-1"></i><?= htmlspecialchars($error) ?></div>
+        <div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <!-- Ringkasan Rekap Harian -->
-    <div class="row g-3 mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-md-4">
-            <div class="bc-stat-card bc-stat-accent">
+            <div class="bc-stat-card bc-stat-accent h-100">
                 <div class="bc-stat-label">Total Omzet (<?= htmlspecialchars($tanggal_rekap) ?>)</div>
-                <div class="bc-stat-value"><?= rupiah($rekap['total_omzet']) ?></div>
+                <div class="bc-stat-value tabular-nums"><?= rupiah($rekap['total_omzet']) ?></div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="bc-stat-card">
+            <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Rekap Tunai</div>
-                <div class="bc-stat-value text-success"><?= rupiah($rekap['total_tunai']) ?></div>
+                <div class="bc-stat-value text-success tabular-nums"><?= rupiah($rekap['total_tunai']) ?></div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="bc-stat-card">
+            <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Rekap Non-Tunai (QRIS + Transfer)</div>
-                <div class="bc-stat-value text-primary"><?= rupiah($rekap['total_non_tunai']) ?></div>
-                <div class="small text-muted mt-1 tabular-nums">
+                <div class="bc-stat-value text-primary tabular-nums"><?= rupiah($rekap['total_non_tunai']) ?></div>
+                <div class="small text-muted mt-2 tabular-nums">
                     QRIS: <?= rupiah($rekap['total_qris']) ?> &bull; Transfer: <?= rupiah($rekap['total_transfer']) ?>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <!-- Form Input Transaksi -->
-        <div class="col-md-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-4">
             <div class="bc-card">
                 <div class="bc-card-header">
                     <span>Catat Transaksi</span>
                     <i class="bi bi-pencil-square text-warning"></i>
                 </div>
-                <div class="card-body">
+                <div class="bc-card-body-lg">
                     <form method="POST">
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Tanggal</label>
+                            <label class="form-label">Tanggal</label>
                             <input type="date" name="tanggal_transaksi" class="form-control" value="<?= htmlspecialchars($tanggal_rekap) ?>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Layanan / Keterangan Item</label>
+                            <label class="form-label">Layanan / Keterangan Item</label>
                             <input type="text" name="nama_layanan" class="form-control" placeholder="Contoh: Potong Rambut Dewasa" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Harga (Rp)</label>
+                            <label class="form-label">Harga (Rp)</label>
                             <input type="number" name="harga" class="form-control" min="100" step="100" placeholder="Contoh: 35000" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Metode Pembayaran</label>
+                            <label class="form-label">Metode Pembayaran</label>
                             <select name="metode_pembayaran" class="form-select" required>
                                 <option value="Tunai">Tunai</option>
                                 <option value="QRIS">QRIS</option>
                                 <option value="Transfer">Transfer</option>
                             </select>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Catatan (Opsional)</label>
+                        <div class="mb-4">
+                            <label class="form-label">Catatan (Opsional)</label>
                             <input type="text" name="keterangan" class="form-control" placeholder="Misal: Kapster merangkap pengelola">
                         </div>
                         <button type="submit" name="simpan_transaksi" class="btn btn-bc-primary w-100">Simpan Transaksi</button>
@@ -182,39 +180,38 @@ function badgeMetode($metode) {
             </div>
         </div>
 
-        <!-- Tabel Daftar Transaksi Harian -->
-        <div class="col-md-8">
+        <div class="col-lg-8">
             <div class="bc-card">
                 <div class="bc-card-header">
                     <span>Daftar Transaksi (<?= htmlspecialchars($tanggal_rekap) ?>)</span>
-                    <span class="badge bg-light text-dark border"><?= mysqli_num_rows($q_list) ?> data</span>
+                    <span class="badge bg-light text-dark border px-3 py-2"><?= mysqli_num_rows($q_list) ?> data</span>
                 </div>
-                <div class="card-body p-0 table-responsive">
+                <div class="table-responsive">
                     <table class="table bc-table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th width="5%">#</th>
+                                <th>#</th>
                                 <th>Layanan</th>
                                 <th>Metode</th>
                                 <th>Harga</th>
                                 <th>Catatan</th>
-                                <th width="12%">Aksi</th>
+                                <th class="text-end">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (mysqli_num_rows($q_list) === 0): ?>
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">Belum ada transaksi pada tanggal ini.</td>
+                                    <td colspan="6" class="text-center text-muted py-5">Belum ada transaksi pada tanggal ini.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php $no = 1; while ($row = mysqli_fetch_assoc($q_list)): ?>
                                     <tr>
-                                        <td class="tabular-nums"><?= $no++ ?></td>
+                                        <td class="tabular-nums text-muted"><?= $no++ ?></td>
                                         <td class="fw-semibold"><?= htmlspecialchars($row['nama_layanan']) ?></td>
                                         <td><?= badgeMetode($row['metode_pembayaran']) ?></td>
                                         <td class="tabular-nums fw-semibold"><?= rupiah($row['harga']) ?></td>
-                                        <td><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
-                                        <td>
+                                        <td class="text-muted"><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
+                                        <td class="text-end">
                                             <a href="transaksi.php?hapus=<?= (int) $row['id'] ?>&tanggal=<?= urlencode($tanggal_rekap) ?>"
                                                class="btn btn-sm btn-outline-danger"
                                                onclick="return confirm('Hapus transaksi ini?')">Hapus</a>

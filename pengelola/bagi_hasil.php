@@ -150,28 +150,27 @@ $q_riwayat = mysqli_query($conn, "SELECT * FROM bagi_hasil ORDER BY id DESC");
 <?php include '../includes/navbar.php'; ?>
 
 <div class="container pb-5">
-    <div class="mb-4 pb-2 border-bottom">
-        <div class="small text-uppercase fw-bold text-warning">Pembagian Profit</div>
+    <div class="bc-page-head">
+        <div class="small text-uppercase fw-bold text-warning mb-1">Pembagian Profit</div>
         <h2 class="fw-bold mb-0">Perhitungan Bagi Hasil (2 Mingguan)</h2>
     </div>
 
     <?php if ($pesan): ?>
-        <div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i><?= htmlspecialchars($pesan) ?></div>
+        <div class="alert alert-success mb-4"><i class="bi bi-check-circle me-2"></i><?= htmlspecialchars($pesan) ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-triangle me-1"></i><?= htmlspecialchars($error) ?></div>
+        <div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <!-- Form Pilih Periode -->
     <div class="bc-card mb-4">
-        <div class="card-body">
+        <div class="bc-card-body-lg">
             <form method="GET" class="row g-3 align-items-end">
                 <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Periode Mulai</label>
+                    <label class="form-label">Periode Mulai</label>
                     <input type="date" name="mulai" class="form-control" value="<?= htmlspecialchars($periode_mulai) ?>" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Periode Selesai</label>
+                    <label class="form-label">Periode Selesai</label>
                     <input type="date" name="selesai" class="form-control" value="<?= htmlspecialchars($periode_selesai) ?>" required>
                 </div>
                 <div class="col-md-4">
@@ -181,77 +180,76 @@ $q_riwayat = mysqli_query($conn, "SELECT * FROM bagi_hasil ORDER BY id DESC");
         </div>
     </div>
 
-    <!-- Rincian Perhitungan -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="bc-stat-card">
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Omzet Periode</div>
-                <div class="bc-stat-value"><?= rupiah($preview['omzet_periode']) ?></div>
+                <div class="bc-stat-value tabular-nums"><?= rupiah($preview['omzet_periode']) ?></div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bc-stat-card">
+        <div class="col-md-6 col-xl-3">
+            <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Biaya Operasional</div>
-                <div class="bc-stat-value text-danger"><?= rupiah($preview['total_biaya']) ?></div>
+                <div class="bc-stat-value text-danger tabular-nums"><?= rupiah($preview['total_biaya']) ?></div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bc-stat-card">
+        <div class="col-md-6 col-xl-3">
+            <div class="bc-stat-card h-100">
                 <div class="bc-stat-label">Laba Bersih</div>
-                <div class="bc-stat-value <?= $preview['laba_bersih'] >= 0 ? 'text-success' : 'text-danger' ?>">
+                <div class="bc-stat-value tabular-nums <?= $preview['laba_bersih'] >= 0 ? 'text-success' : 'text-danger' ?>">
                     <?= rupiah($preview['laba_bersih']) ?>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="bc-stat-card bc-stat-accent">
+        <div class="col-md-6 col-xl-3">
+            <div class="bc-stat-card bc-stat-accent h-100">
                 <div class="bc-stat-label">Omzet Bulan <?= htmlspecialchars($preview['bulan_acuan']) ?></div>
-                <div class="bc-stat-value"><?= rupiah($preview['omzet_bulanan']) ?></div>
-                <span class="badge bg-dark mt-1">Skema: <?= htmlspecialchars($preview['skema']) ?></span>
+                <div class="bc-stat-value tabular-nums"><?= rupiah($preview['omzet_bulanan']) ?></div>
+                <span class="badge bg-dark text-warning mt-2">Skema: <?= htmlspecialchars($preview['skema']) ?></span>
             </div>
         </div>
     </div>
 
-    <!-- Hasil Pembagian Pengelola vs Investor -->
     <div class="bc-card mb-4">
-        <div class="bc-card-header">
+        <div class="bc-card-header flex-wrap">
             <span>Hasil Pembagian Laba Bersih (Skema <?= htmlspecialchars($preview['skema']) ?>)</span>
-            <span class="badge bg-warning text-dark">Periode <?= htmlspecialchars($periode_mulai) ?> s/d <?= htmlspecialchars($periode_selesai) ?></span>
+            <span class="badge bg-warning text-dark px-3 py-2">
+                Periode <?= htmlspecialchars($periode_mulai) ?> s/d <?= htmlspecialchars($periode_selesai) ?>
+            </span>
         </div>
-        <div class="card-body">
-            <div class="row g-3 mb-3">
+        <div class="bc-card-body-lg">
+            <div class="row g-4 mb-3">
                 <div class="col-md-6">
-                    <div class="p-3 rounded border" style="background-color: #FCFBF9;">
+                    <div class="p-4 rounded-3 border" style="background-color: #FCFBF9;">
                         <div class="small text-muted fw-semibold">Bagian Pengelola (<?= $preview['skema'] === '60:40' ? '60%' : '50%' ?>)</div>
-                        <div class="h3 fw-bold mt-1 mb-0 text-primary tabular-nums"><?= rupiah($preview['bagian_pengelola']) ?></div>
+                        <div class="h3 fw-bold mt-2 mb-0 text-primary tabular-nums"><?= rupiah($preview['bagian_pengelola']) ?></div>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="p-3 rounded border" style="background-color: #FCFBF9;">
+                    <div class="p-4 rounded-3 border" style="background-color: #FCFBF9;">
                         <div class="small text-muted fw-semibold">Bagian Investor (<?= $preview['skema'] === '60:40' ? '40%' : '50%' ?>)</div>
-                        <div class="h3 fw-bold mt-1 mb-0 text-success tabular-nums"><?= rupiah($preview['bagian_investor']) ?></div>
+                        <div class="h3 fw-bold mt-2 mb-0 text-success tabular-nums"><?= rupiah($preview['bagian_investor']) ?></div>
                     </div>
                 </div>
             </div>
-            <div class="small text-muted mb-3">
+            <p class="small text-muted mb-4">
                 Aturan laporan: Laba bersih = Omzet periode &minus; Biaya operasional. Jika omzet bulanan &gt; Rp5.000.000, pembagian 60% pengelola dan 40% investor; jika &le; Rp5.000.000, pembagian 50:50.
-            </div>
+            </p>
             <form method="POST">
                 <input type="hidden" name="periode_mulai" value="<?= htmlspecialchars($periode_mulai) ?>">
                 <input type="hidden" name="periode_selesai" value="<?= htmlspecialchars($periode_selesai) ?>">
-                <button type="submit" name="simpan_bagi_hasil" class="btn btn-bc-brass px-4">
-                    <i class="bi bi-bookmark-check me-1"></i> Simpan Rekap Bagi Hasil Ini
+                <button type="submit" name="simpan_bagi_hasil" class="btn btn-bc-brass">
+                    <i class="bi bi-bookmark-check me-2"></i>Simpan Rekap Bagi Hasil Ini
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Tabel Riwayat Bagi Hasil -->
     <div class="bc-card">
         <div class="bc-card-header">
             <span>Riwayat Perhitungan Bagi Hasil</span>
         </div>
-        <div class="card-body p-0 table-responsive">
+        <div class="table-responsive">
             <table class="table bc-table table-hover mb-0">
                 <thead>
                     <tr>
@@ -264,27 +262,27 @@ $q_riwayat = mysqli_query($conn, "SELECT * FROM bagi_hasil ORDER BY id DESC");
                         <th>Skema</th>
                         <th>Pengelola</th>
                         <th>Investor</th>
-                        <th>Aksi</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (mysqli_num_rows($q_riwayat) === 0): ?>
                         <tr>
-                            <td colspan="10" class="text-center text-muted py-4">Belum ada riwayat bagi hasil tersimpan.</td>
+                            <td colspan="10" class="text-center text-muted py-5">Belum ada riwayat bagi hasil tersimpan.</td>
                         </tr>
                     <?php else: ?>
                         <?php $no = 1; while ($row = mysqli_fetch_assoc($q_riwayat)): ?>
                             <tr>
-                                <td class="tabular-nums"><?= $no++ ?></td>
-                                <td class="tabular-nums"><?= htmlspecialchars($row['periode_mulai']) ?> s/d <?= htmlspecialchars($row['periode_selesai']) ?></td>
+                                <td class="tabular-nums text-muted"><?= $no++ ?></td>
+                                <td class="tabular-nums text-nowrap"><?= htmlspecialchars($row['periode_mulai']) ?> s/d <?= htmlspecialchars($row['periode_selesai']) ?></td>
                                 <td class="tabular-nums"><?= rupiah($row['omzet_periode']) ?></td>
                                 <td class="tabular-nums text-danger"><?= rupiah($row['total_biaya_operasional']) ?></td>
                                 <td class="tabular-nums fw-semibold"><?= rupiah($row['laba_bersih']) ?></td>
                                 <td class="tabular-nums"><?= rupiah($row['omzet_bulanan']) ?></td>
-                                <td><span class="badge bg-dark"><?= htmlspecialchars($row['skema_bagi_hasil']) ?></span></td>
+                                <td><span class="badge bg-dark text-warning"><?= htmlspecialchars($row['skema_bagi_hasil']) ?></span></td>
                                 <td class="tabular-nums text-primary fw-semibold"><?= rupiah($row['bagian_pengelola']) ?></td>
                                 <td class="tabular-nums text-success fw-semibold"><?= rupiah($row['bagian_investor']) ?></td>
-                                <td>
+                                <td class="text-end">
                                     <a href="bagi_hasil.php?hapus=<?= (int) $row['id'] ?>&mulai=<?= urlencode($periode_mulai) ?>&selesai=<?= urlencode($periode_selesai) ?>"
                                        class="btn btn-sm btn-outline-danger"
                                        onclick="return confirm('Hapus riwayat ini?')">Hapus</a>

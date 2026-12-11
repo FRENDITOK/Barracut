@@ -85,58 +85,58 @@ function rupiah($angka) {
 <?php include '../includes/navbar.php'; ?>
 
 <div class="container pb-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom">
+    <div class="bc-page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
-            <div class="small text-uppercase fw-bold text-warning">Pengeluaran Rutin</div>
+            <div class="small text-uppercase fw-bold text-warning mb-1">Pengeluaran Rutin</div>
             <h2 class="fw-bold mb-0">Biaya Operasional</h2>
         </div>
-        <form method="GET" class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+        <form method="GET" class="d-flex align-items-center gap-2">
             <label class="form-label mb-0 small text-muted">Bulan:</label>
-            <input type="month" name="bulan" class="form-control form-control-sm" value="<?= htmlspecialchars($bulan_filter) ?>">
-            <button type="submit" class="btn btn-sm btn-bc-primary">Filter</button>
+            <input type="month" name="bulan" class="form-control" value="<?= htmlspecialchars($bulan_filter) ?>">
+            <button type="submit" class="btn btn-bc-primary">Filter</button>
         </form>
     </div>
 
     <?php if ($pesan): ?>
-        <div class="alert alert-success py-2 small"><i class="bi bi-check-circle me-1"></i><?= htmlspecialchars($pesan) ?></div>
+        <div class="alert alert-success mb-4"><i class="bi bi-check-circle me-2"></i><?= htmlspecialchars($pesan) ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-triangle me-1"></i><?= htmlspecialchars($error) ?></div>
+        <div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-6">
-            <div class="bc-stat-card bc-stat-accent">
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="bc-stat-card bc-stat-accent h-100">
                 <div class="bc-stat-label">Total Biaya Operasional (<?= htmlspecialchars($bulan_filter) ?>)</div>
-                <div class="bc-stat-value text-danger"><?= rupiah($data_total['total_biaya']) ?></div>
-                <div class="small text-muted mt-1">Mengurangi omzet periode sebelum dihitung bagi hasil</div>
+                <div class="bc-stat-value text-danger tabular-nums"><?= rupiah($data_total['total_biaya']) ?></div>
+                <div class="small text-muted mt-2">Mengurangi omzet periode sebelum dihitung bagi hasil</div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-md-4">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-4">
             <div class="bc-card">
                 <div class="bc-card-header">
                     <span>Tambah Biaya</span>
                     <i class="bi bi-wallet2 text-warning"></i>
                 </div>
-                <div class="card-body">
+                <div class="bc-card-body-lg">
                     <form method="POST">
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Tanggal</label>
+                            <label class="form-label">Tanggal</label>
                             <input type="date" name="tanggal_biaya" class="form-control" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Nama Pengeluaran</label>
+                            <label class="form-label">Nama Pengeluaran</label>
                             <input type="text" name="nama_biaya" class="form-control" placeholder="Contoh: Listrik, Air, Bedak, Tisu" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold">Jumlah Biaya (Rp)</label>
+                            <label class="form-label">Jumlah Biaya (Rp)</label>
                             <input type="number" name="jumlah" class="form-control" min="100" step="100" placeholder="Contoh: 50000" required>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold">Keterangan (Opsional)</label>
+                        <div class="mb-4">
+                            <label class="form-label">Keterangan (Opsional)</label>
                             <input type="text" name="keterangan" class="form-control" placeholder="Catatan tambahan">
                         </div>
                         <button type="submit" name="simpan_biaya" class="btn btn-bc-primary w-100">Simpan Biaya</button>
@@ -145,38 +145,38 @@ function rupiah($angka) {
             </div>
         </div>
 
-        <div class="col-md-8">
+        <div class="col-lg-8">
             <div class="bc-card">
                 <div class="bc-card-header">
                     <span>Riwayat Biaya Operasional (<?= htmlspecialchars($bulan_filter) ?>)</span>
-                    <span class="badge bg-light text-dark border"><?= mysqli_num_rows($q_list) ?> item</span>
+                    <span class="badge bg-light text-dark border px-3 py-2"><?= mysqli_num_rows($q_list) ?> item</span>
                 </div>
-                <div class="card-body p-0 table-responsive">
+                <div class="table-responsive">
                     <table class="table bc-table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th width="5%">#</th>
+                                <th>#</th>
                                 <th>Tanggal</th>
                                 <th>Nama Biaya</th>
                                 <th>Jumlah</th>
                                 <th>Keterangan</th>
-                                <th width="12%">Aksi</th>
+                                <th class="text-end">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (mysqli_num_rows($q_list) === 0): ?>
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">Belum ada data biaya operasional pada bulan ini.</td>
+                                    <td colspan="6" class="text-center text-muted py-5">Belum ada data biaya operasional pada bulan ini.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php $no = 1; while ($row = mysqli_fetch_assoc($q_list)): ?>
                                     <tr>
-                                        <td class="tabular-nums"><?= $no++ ?></td>
+                                        <td class="tabular-nums text-muted"><?= $no++ ?></td>
                                         <td class="tabular-nums"><?= htmlspecialchars($row['tanggal_biaya']) ?></td>
                                         <td class="fw-semibold"><?= htmlspecialchars($row['nama_biaya']) ?></td>
                                         <td class="tabular-nums text-danger fw-semibold"><?= rupiah($row['jumlah']) ?></td>
-                                        <td><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
-                                        <td>
+                                        <td class="text-muted"><?= htmlspecialchars($row['keterangan'] ?? '-') ?></td>
+                                        <td class="text-end">
                                             <a href="operasional.php?hapus=<?= (int) $row['id'] ?>&bulan=<?= urlencode($bulan_filter) ?>"
                                                class="btn btn-sm btn-outline-danger"
                                                onclick="return confirm('Hapus data biaya ini?')">Hapus</a>
