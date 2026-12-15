@@ -40,11 +40,7 @@ $role = $_SESSION['role'] ?? '';
                         </a>
                     </li>
                 <?php elseif ($role === 'investor'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link px-3 py-2 rounded-3 fw-medium <?= $current_page === 'dashboard.php' ? 'bg-warning text-dark fw-semibold' : 'text-dark' ?>" href="dashboard.php">
-                            <i class="bi bi-speedometer2 me-1"></i> Ringkasan
-                        </a>
-                    </li>
+
                 <?php endif; ?>
             </ul>
 
